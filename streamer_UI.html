@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Streamer Bio Generator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
+      color: #fff;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 0, 180, 0.35), transparent 28%),
+        radial-gradient(circle at 80% 10%, rgba(0, 229, 255, 0.30), transparent 32%),
+        radial-gradient(circle at 50% 100%, rgba(132, 0, 255, 0.35), transparent 35%),
+        #070816;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 42px 42px;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    .container {
+      width: min(1120px, 92%);
+      margin: 0 auto;
+      padding: 32px 0 56px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 48px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+
+    .logo-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff2bd6, #00e5ff);
+      box-shadow: 0 0 30px rgba(0, 229, 255, 0.45);
+    }
+
+    .nav-badge {
+      padding: 10px 16px;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(14px);
+      font-size: 13px;
+      color: #d8e8ff;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+      margin-bottom: 36px;
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 72px);
+      line-height: 1.05;
+      letter-spacing: -0.06em;
+      margin-bottom: 22px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #ff5eea, #00e5ff, #b8ff5c);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      color: #b9c4dc;
+      font-size: 17px;
+      line-height: 1.8;
+      max-width: 560px;
+      margin-bottom: 26px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 16px;
+      padding: 14px 20px;
+      font-weight: 900;
+      font-size: 15px;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      color: #06101b;
+      background: linear-gradient(135deg, #00e5ff, #b8ff5c);
+      box-shadow: 0 12px 35px rgba(0, 229, 255, 0.25);
+    }
+
+    .btn-secondary {
+      color: #fff;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .btn:hover, .genre-chip:hover, .platform-chip:hover, .mini-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .preview-card, .form-card, .result-card, .guide-card {
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.05));
+      backdrop-filter: blur(20px);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.35);
+    }
+
+    .preview-card {
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .live-badge {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #ff2b6d;
+      box-shadow: 0 0 22px rgba(255, 43, 109, 0.7);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .stream-window {
+      height: 260px;
+      border-radius: 22px;
+      background:
+        linear-gradient(135deg, rgba(255,43,214,0.35), rgba(0,229,255,0.2)),
+        linear-gradient(180deg, #15172b, #0b0d1b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stream-window::after {
+      content: "🎮";
+      font-size: 74px;
+      filter: drop-shadow(0 0 28px rgba(0,229,255,0.8));
+    }
+
+    .chat-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      color: #dbe7ff;
+      font-size: 14px;
+    }
+
+    .chat-line span:first-child {
+      color: #00e5ff;
+      font-weight: 900;
+    }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 24px;
+      margin-top: 28px;
+    }
+
+    .form-card, .result-card, .guide-card {
+      padding: 24px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      color: #d8e8ff;
+      font-size: 14px;
+      font-weight: 800;
+      margin: 16px 0 8px;
+    }
+
+    input, textarea {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 16px;
+      padding: 14px 15px;
+      color: #fff;
+      background: rgba(6, 10, 26, 0.72);
+      outline: none;
+      font-size: 15px;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #00e5ff;
+      box-shadow: 0 0 0 4px rgba(0,229,255,0.12);
+    }
+
+    .genre-grid, .platform-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .genre-chip, .platform-chip {
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(255,255,255,0.07);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 900;
+      text-align: center;
+      transition: 0.2s ease;
+    }
+
+    .genre-chip.active, .platform-chip.active {
+      color: #07101f;
+      background: linear-gradient(135deg, #ff5eea, #00e5ff);
+      box-shadow: 0 0 28px rgba(255,94,234,0.35);
+    }
+
+    .generate-btn {
+      width: 100%;
+      margin-top: 20px;
+      padding: 16px;
+    }
+
+    .result-box {
+      min-height: 320px;
+      border-radius: 20px;
+      background: rgba(5, 8, 22, 0.72);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 18px;
+      color: #e7f1ff;
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+
+    .copy-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 900;
+      transition: 0.2s ease;
+    }
+
+    .guide-card {
+      margin-top: 24px;
+    }
+
+    .guide-card ol {
+      padding-left: 22px;
+      color: #dbe7ff;
+      line-height: 1.9;
+    }
+
+    @media (max-width: 860px) {
+      .hero, .app-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav {
+        align-items: flex-start;
+        gap: 16px;
+        flex-direction: column;
+      }
+
+      .stream-window {
+        height: 210px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <nav class="nav">
+      <div class="logo">
+        <div class="logo-icon">⚡</div>
+        <div>Streamer Bio Generator</div>
+      </div>
+      <div class="nav-badge">YouTube / Twitch / X / TikTok 対応</div>
+    </nav>
+
+    <section class="hero">
+      <div>
+        <h1>配信者っぽい<br><span class="gradient-text">自己紹介文</span>を<br>一瞬で生成。</h1>
+        <p>
+          ジャンルとプラットフォームを選ぶだけで、絵文字・顔文字つきの自己紹介文を自動生成。
+          YouTube、Twitch、X、TikTokに合わせた文章をすぐに作れます。
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="scrollToForm()">今すぐ作る</button>
+          <button class="btn btn-secondary" onclick="generateBio()">サンプル生成</button>
+        </div>
+      </div>
+
+      <div class="preview-card">
+        <div class="live-badge">LIVE</div>
+        <div class="stream-window"></div>
+        <div class="chat-line"><span>viewer_01</span><p>固定ポストにも概要欄にも使えそう！</p></div>
+        <div class="chat-line"><span>neko_gamer</span><p>顔文字まで出るの助かる</p></div>
+        <div class="chat-line"><span>fps_love</span><p>Twitch用ほしいｗ</p></div>
+      </div>
+    </section>
+
+    <section class="app-grid" id="generatorForm">
+      <div class="form-card">
+        <h2 class="section-title">プロフィール情報</h2>
+
+        <label>配信者名</label>
+        <input id="name" type="text" placeholder="例：Haru" />
+
+        <label>配信ジャンル</label>
+        <input id="game" type="text" placeholder="例：VALORANT、モンハン、雑談" />
+
+        <label>キャラ・特徴</label>
+        <textarea id="feature" placeholder="例：低スペPCで頑張る、初見さん歓迎、夜に配信多め"></textarea>
+
+        <label>雰囲気を選択</label>
+        <div class="genre-grid">
+          <button class="genre-chip active" onclick="selectGenre(this, '面白い系')">😂 面白い系</button>
+          <button class="genre-chip" onclick="selectGenre(this, '清楚系')">🌸 清楚系</button>
+          <button class="genre-chip" onclick="selectGenre(this, 'かわいい系')">💗 かわいい系</button>
+          <button class="genre-chip" onclick="selectGenre(this, 'FPS系')">🔫 FPS系</button>
+          <button class="genre-chip" onclick="selectGenre(this, '厨二系')">🌙 厨二系</button>
+          <button class="genre-chip" onclick="selectGenre(this, '低スペPC系')">🖥️ 低スペPC系</button>
+          <button class="genre-chip" onclick="selectGenre(this, 'VTuber系')">🎤 VTuber系</button>
+          <button class="genre-chip" onclick="selectGenre(this, 'サイバー系')">👾 サイバー系</button>
+        </div>
+
+        <label>プラットフォーム</label>
+        <div class="platform-grid">
+          <button class="platform-chip active" onclick="selectPlatform(this, 'YouTube')">▶️ YouTube</button>
+          <button class="platform-chip" onclick="selectPlatform(this, 'Twitch')">🟣 Twitch</button>
+          <button class="platform-chip" onclick="selectPlatform(this, 'X')">𝕏 X</button>
+          <button class="platform-chip" onclick="selectPlatform(this, 'TikTok')">🎵 TikTok</button>
+        </div>
+
+        <button class="btn btn-primary generate-btn" onclick="generateBio()">自己紹介を生成する</button>
+      </div>
+
+      <div class="result-card">
+        <h2 class="section-title">生成結果</h2>
+        <div id="result" class="result-box">ここに自己紹介文が表示されます。</div>
+        <div class="copy-row">
+          <button class="mini-btn" onclick="copyResult()">コピーする</button>
+          <button class="mini-btn" onclick="generateBio()">もう一度生成</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-card">
+      <h2 class="section-title">おすすめポイント</h2>
+      <ol>
+        <li>🎯 配信スタイルに合わせて自己紹介文をランダム生成</li>
+        <li>⚡ YouTube、Twitch、X、TikTokに合わせて文章の雰囲気を最適化</li>
+        <li>✨ 自己紹介に合う絵文字・顔文字・締め文を自動追加</li>
+        <li>💬 初見がコメントしやすい“配信者っぽい空気感”を作れる</li>
+        <li>🚀 固定ポスト、概要欄、プロフィール、自己紹介カードにそのまま使える</li>
+      </ol>
+    </section>
+  </main>
+
+  <script>
+    let selectedGenre = "面白い系";
+    let selectedPlatform = "YouTube";
+
+    function selectGenre(button, genre) {
+      selectedGenre = genre;
+      document.querySelectorAll(".genre-chip").forEach(chip => chip.classList.remove("active"));
+      button.classList.add("active");
+    }
+
+    function selectPlatform(button, platform) {
+      selectedPlatform = platform;
+      document.querySelectorAll(".platform-chip").forEach(chip => chip.classList.remove("active"));
+      button.classList.add("active");
+    }
+
+    function pickRandom(array) {
+      return array[Math.floor(Math.random() * array.length)];
+    }
+
+    function buildGameText(game) {
+      const text = game.trim() || "ゲーム・雑談";
+
+      const patterns = [
+        `${text}を中心に配信しています。`,
+        `${text}で毎日楽しく遊んでいます。`,
+        `${text}メインで活動しています。`,
+        `${text}を全力で楽しむ配信をしています。`,
+        `${text}で騒いだり笑ったりしています。`,
+        `${text}を通してみんなと盛り上がりたいです。`,
+        `${text}の楽しさを共有したいです。`,
+        `${text}をのんびり楽しんでいます。`,
+        `${text}で色んなハプニングを楽しんでいます。`,
+        `${text}好きな人とたくさん繋がりたいです。`,
+        `${text}をプレイしながら、コメント欄と一緒に楽しんでいます。`,
+        `${text}の配信を通して、初見さんとも仲良くなれたら嬉しいです。`,
+        `${text}を遊びながら、楽しい瞬間をみんなと共有しています。`,
+        `${text}をメインに、笑える場面も熱い場面も届けています。`,
+        `${text}で起きる予想外の展開も楽しんでいます。`,
+        `${text}を通して、見ている人も一緒に盛り上がれる配信を目指しています。`,
+        `${text}をゆるく遊びながら、コメントとの掛け合いも楽しんでいます。`,
+        `${text}の魅力を、配信を通してたくさん伝えていきたいです。`,
+        `${text}をやり込みながら、少しずつ成長していく姿も見せていきます。`,
+        `${text}をきっかけに、ゲーム好きな人と繋がれたら嬉しいです。`
+      ];
+
+      return pickRandom(patterns);
+    }
+
+    function buildFeatureText(feature) {
+      const text = feature.trim();
+
+      if (!text) {
+        return "初見さんでも入りやすい空気感を大切にしています。";
+      }
+
+      const featureRules = [
+        {
+          keywords: ["低スペ", "低スペック", "PC弱い", "重い", "カクつく", "ラグ"],
+          texts: [
+            "低スペPCでも気合いで楽しく配信しています。",
+            "少しカクつくこともありますが、それも含めて楽しんでいます。",
+            "環境は強くなくても、配信への熱量は高めです。",
+            "PCと一緒に成長していく配信を目指しています。",
+            "ラグに負けず、できる範囲で全力配信しています。",
+            "スペックよりも気持ちで勝負するタイプです。"
+          ]
+        },
+        {
+          keywords: ["初見", "初見歓迎", "初心者歓迎", "誰でも歓迎"],
+          texts: [
+            "初見さんでも入りやすい空気感を大切にしています。",
+            "初めて来た方でも気軽にコメントしやすい配信を目指しています。",
+            "初見さんも常連さんも、同じように楽しめる場所にしたいです。",
+            "初めての方も遠慮なく話しかけてもらえると嬉しいです。",
+            "初見コメントもとても励みになります。",
+            "初めましての方でも居やすい配信を作りたいです。"
+          ]
+        },
+        {
+          keywords: ["夜", "深夜", "夜配信", "夜型", "夜中"],
+          texts: [
+            "夜にまったり配信していることが多いです。",
+            "深夜でもゆるく楽しめる配信をしています。",
+            "夜の作業のお供になるような配信を目指しています。",
+            "一日の終わりにのんびり見られる空気感を大切にしています。",
+            "夜更かしのお供になれるような配信をしています。",
+            "落ち着いた夜時間に見やすい配信を目指しています。"
+          ]
+        },
+        {
+          keywords: ["参加型", "参加", "一緒に", "マルチ", "協力"],
+          texts: [
+            "参加型配信もしているので、タイミングが合えばぜひ一緒に遊びましょう。",
+            "リスナーさんと一緒に遊べる時間も大切にしています。",
+            "参加できる配信では、みんなで楽しく遊べる空気を作っています。",
+            "一緒に遊びたい方も、見る専の方も大歓迎です。",
+            "参加しやすく、見ていても楽しい配信を目指しています。",
+            "協力プレイも雑談も、みんなで楽しめたら嬉しいです。"
+          ]
+        },
+        {
+          keywords: ["絶叫", "叫ぶ", "うるさい", "リアクション", "ビビり", "驚く"],
+          texts: [
+            "びっくりすると少し騒がしくなることがあります。",
+            "リアクション大きめで、見ていて楽しい配信を目指しています。",
+            "驚いた時の反応も含めて楽しんでもらえたら嬉しいです。",
+            "静かな時と騒がしい時の差が激しめです。",
+            "リアクションで配信を盛り上げるタイプです。",
+            "びっくりポイントではかなり素が出ます。"
+          ]
+        },
+        {
+          keywords: ["雑談", "話す", "おしゃべり", "トーク", "会話"],
+          texts: [
+            "ゲームだけでなく、雑談も楽しめる配信をしています。",
+            "コメントを拾いながらお話しする時間を大切にしています。",
+            "ゆるい雑談を交えながら、のんびり配信しています。",
+            "話しかけてもらえると、そこから会話が広がるタイプです。",
+            "ゲーム中でもコメントとの会話を楽しんでいます。",
+            "雑談から思わぬ話題に広がる時間が好きです。"
+          ]
+        },
+        {
+          keywords: ["下手", "初心者", "練習", "エンジョイ", "うまくない", "初心者です"],
+          texts: [
+            "上手さよりも楽しさを大切にして配信しています。",
+            "まだまだ練習中ですが、成長も一緒に見てもらえたら嬉しいです。",
+            "うまくいかない場面も含めて、楽しく遊んでいます。",
+            "エンジョイしながら少しずつ上達を目指しています。",
+            "失敗も含めて笑える配信にしたいです。",
+            "成長過程もコンテンツとして楽しんでもらえたら嬉しいです。"
+          ]
+        },
+        {
+          keywords: ["関西弁", "方言", "なまり"],
+          texts: [
+            "たまに方言が出る、親しみやすい雰囲気の配信です。",
+            "自然な話し方で、ゆるく楽しめる配信をしています。",
+            "方言まじりのトークも楽しんでもらえたら嬉しいです。",
+            "飾りすぎない話し方で、気軽に見られる配信を目指しています。",
+            "素の話し方を大切にしながら配信しています。",
+            "方言も個性として楽しんでもらえたら嬉しいです。"
+          ]
+        },
+        {
+          keywords: ["まったり", "ゆるい", "癒し", "のんびり", "落ち着く"],
+          texts: [
+            "まったり見られる、落ち着いた配信を目指しています。",
+            "のんびり過ごせる空気感を大切にしています。",
+            "疲れた時でも気軽に見られるような配信にしたいです。",
+            "ゆるく楽しめる時間をみんなと共有しています。",
+            "肩の力を抜いて見られる配信を心がけています。",
+            "癒しと楽しさのちょうどいい空気を作りたいです。"
+          ]
+        }
+      ];
+
+      const matchedTexts = [];
+
+      featureRules.forEach(rule => {
+        if (rule.keywords.some(keyword => text.includes(keyword))) {
+          matchedTexts.push(pickRandom(rule.texts));
+        }
+      });
+
+      if (matchedTexts.length > 0) {
+        return matchedTexts.slice(0, 2).join("");
+      }
+
+      if (
+        text.endsWith("です") ||
+        text.endsWith("ます") ||
+        text.endsWith("。") ||
+        text.endsWith("！") ||
+        text.endsWith("!")
+      ) {
+        return text;
+      }
+
+      return text + "という特徴を活かして、楽しく配信しています。";
+    }
+
+    function generateBio() {
+      const name = document.getElementById("name").value || "新人配信者";
+      const rawGame = document.getElementById("game").value || "ゲーム・雑談";
+      const gameText = buildGameText(rawGame);
+      const rawFeature = document.getElementById("feature").value || "初見さん歓迎";
+      const featureText = buildFeatureText(rawFeature);
+      const result = document.getElementById("result");
+
+      const emojiSets = {
+        "面白い系": ["😂", "🤣", "🔥", "😎", "🎮", "✨", "🙌", "🍜", "🗿", "🤟", "👀", "💥", "🥳", "🤪", "🧃", "🍕", "🕺", "💫", "🤡", "👏"],
+        "清楚系": ["🌸", "🫧", "☁️", "✨", "🕊️", "🤍", "🍀", "🌙", "💐", "🌿", "🫖", "🪞", "🌼", "🪷", "🕯️", "☕", "📖", "🌌", "🧺", "💎"],
+        "かわいい系": ["💗", "🎀", "🐰", "🧸", "💕", "🌷", "🍓", "🐾", "🫶", "💌", "🍰", "🪽", "🍬", "🍼", "🐱", "🌈", "💝", "🧁", "💞", "🥺"],
+        "FPS系": ["🔫", "💥", "🎯", "⚡", "🔥", "👊", "🛡️", "🏆", "☠️", "🚀", "🪖", "💣", "🧨", "🥇", "🚩", "🦾", "🎮", "📡", "🧠", "💢"],
+        "厨二系": ["🌙", "⚔️", "🩸", "☠️", "🕯️", "🦇", "🔮", "🖤", "⛓️", "🗡️", "漆黒", "†", "🕳️", "🜲", "✦", "✧", "🛡️", "🦉", "♛", "☾"],
+        "低スペPC系": ["🖥️", "💀", "🔥", "🎮", "⚠️", "🫠", "🧯", "📉", "💻", "🛠️", "🧊", "🔌", "🪫", "💿", "🧱", "🌀", "🥲", "🚨", "🖱️", "📟"],
+        "VTuber系": ["🎤", "🌟", "🪽", "💫", "🎀", "✨", "🪄", "🌈", "💖", "🎧", "🧁", "🌌", "🦋", "💎", "🫶", "🌸", "👑", "🎼", "🪐", "💌"],
+        "サイバー系": ["👾", "⚡", "🧬", "💿", "🌐", "🔮", "🛸", "📡", "⌨️", "🧪", "🖱️", "💠", "🛰️", "🔋", "🧊", "📟", "🕹️", "🧠", "🔷", "💾"]
+      };
+
+      const kaomojiSets = {
+        "面白い系": ["( ˙꒳˙ )", "ᐠ( ᐛ )ᐟ", "ദ്ദി ˃ ᵕ ˂ )", "(ง ᐛ )ว", "(☝ ՞ਊ ՞)☝", "( ᐛ )", "(☞ﾟヮﾟ)☞", "(ﾉ≧ڡ≦)", "(๑•̀ㅂ•́)و✧", "٩( ᐛ )و", "(≧▽≦)", "( ﾟ∀ﾟ)ｱﾊﾊ"],
+        "清楚系": ["( ᴗ͈ˬᴗ͈)", "( ˘͈ ᵕ ˘͈ )", "(*ᴗ͈ˬᴗ͈)", "ꕤ*.ﾟ", "( ⁎ᵕᴗᵕ⁎ )", "(ㅅ´ ˘ `)", "ஐ", "𓂃𓈒𓏸", "(❁ᴗ͈ˬᴗ͈)", "( ˘͈ ᵕ ˘͈♡)", "｡ﾟ•┈୨♡୧┈•ﾟ｡", "ஐ..♡"],
+        "かわいい系": ["૮ ˶ᵔ ᵕ ᵔ˶ ა", "(｡･ω･｡)", "♡(˃͈ દ ˂͈ ༶ )", "(՞ ܸ. .ܸ՞)", "(ᐢ. ̫.ᐢ)", "(ฅ'ω'ฅ)", "꒰ঌ♡໒꒱", "(｡•̀ᴗ-)✧", "(՞ ܸ.ˬ.ܸ՞)", "(っ ॑꒳ ॑c)", "( ᐡ｡• ·̫ •｡ᐡ )", "♡⸜(ˆᗜˆ˵ )⸝♡"],
+        "FPS系": ["( •̀ ω •́ )✧", "🔫( •̀_•́ )", "(ง🔥Д🔥)ง", "(｀・ω・´)", "(ง'̀-'́)ง", "( •̀ᴗ•́ )و ̑̑", "(凸ಠ益ಠ)凸", "Aim ON", "(ง •̀_•́)ง", "(๑•̀ㅂ•́)و✧", "LOCK ON", "GG WP"],
+        "厨二系": ["☾", "†", "(ΦωΦ)", "✦漆黒✦", "──契約完了──", "†闇ノ契約†", "《覚醒》", "✟", "†開眼†", "《封印解除》", "☽⋆゜", "— 黒の記録 —"],
+        "低スペPC系": ["( ´ཀ` )", "(；FPS)", "_(:3 」∠)_", "(処理落ち中)", "(PCがんばれ)", "(固まった)", "(再起動中)", "FPS：祈り", "(応答なし)", "(冷却中)", "(限界突破)", "Loading..."],
+        "VTuber系": ["(ෆ`꒳´ෆ)", "꒰ঌ(っ˘꒳˘ｃ)໒꒱", "(՞ ܸ.ˬ.ܸ՞)", "✧*｡", "(๑˃̵ᴗ˂̵)", "꒰ঌ♡໒꒱", "( ˶'ᵕ'˶)", "｡.ʚɞ .｡", "ଘ(੭ˊ꒳ˋ)੭✧", "( ᐡᴗ ̫ ᴗᐡ)", "✧˖°", "⋆⸜♡⸝‍⋆"],
+        "サイバー系": ["[ SYSTEM ONLINE ]", "< booting... >", "⌁", "// CONNECTED", "[ ACCESS GRANTED ]", "<SYNC COMPLETE>", "// STREAM START", "[LOGIN OK]", "[ NEON MODE ]", "< DATA LINK >", "// SIGNAL OK", "[ READY ]"]
+      };
+
+      const platformLabels = {
+        "YouTube": "【YouTube向け】",
+        "Twitch": "【Twitch向け】",
+        "X": "【X向け】",
+        "TikTok": "【TikTok向け】"
+      };
+
+      const platformOpeners = {
+        "YouTube": [
+          "動画も配信も楽しめるチャンネルを目指しています。",
+          "配信の空気感を動画でも届けられるように活動中です。",
+          "見やすく、笑えて、また来たくなるチャンネルを作っています。",
+          "ゲームの楽しさや配信中の面白い瞬間を投稿しています。",
+          "配信の見どころや成長の記録も残していきます。",
+          "初めて見た人にも雰囲気が伝わるチャンネルにしたいです。",
+          "動画でもライブでも楽しめる場所を作っています。",
+          "気軽に見られて、また戻ってきたくなるチャンネルを目指しています。"
+        ],
+        "Twitch": [
+          "リアルタイムで一緒に盛り上がれる配信をしています。",
+          "コメントしやすい空気を大事にしながら配信中です。",
+          "初見さんも常連さんも混ざりやすい場所を目指しています。",
+          "その日のテンションでゆるく楽しく配信しています。",
+          "リアクションや雑談も含めて楽しめる配信を目指しています。",
+          "配信中の空気感を一緒に作っていけたら嬉しいです。",
+          "ふらっと来ても楽しめるチャンネルを作っています。",
+          "コメントがあると配信がさらに楽しくなるタイプです。"
+        ],
+        "X": [
+          "配信告知や日常、ゲームのことを気ままに投稿しています。",
+          "固定ポストから配信先や活動内容をチェックできます。",
+          "ゲーム好き・配信好きの方とゆるくつながりたいです。",
+          "配信の予定やちょっとした裏話も投稿しています。",
+          "配信外のゆるい日常もたまに流しています。",
+          "活動の雰囲気が伝わるように投稿していきます。",
+          "リプやいいねから気軽に絡んでもらえると嬉しいです。",
+          "配信の告知や切り抜きも投稿していきます。"
+        ],
+        "TikTok": [
+          "配信の見どころや短いネタを投稿しています。",
+          "短い動画で雰囲気を知ってもらえるように発信中です。",
+          "ゲーム中の面白い瞬間やリアクションを切り抜いています。",
+          "サクッと見られる配信クリップを中心に投稿しています。",
+          "配信の空気感を短い動画で届けています。",
+          "ちょっと笑える瞬間や盛り上がった場面を投稿しています。",
+          "配信を知らない人にも届くような動画を作っています。",
+          "短い時間でも楽しめるゲーム動画を投稿していきます。"
+        ]
+      };
+
+      const platformEndings = {
+        "YouTube": [
+          "気になった方は、チャンネル登録して次の投稿も見に来てください！",
+          "コメント・高評価・チャンネル登録で応援してもらえると励みになります！",
+          "作業のお供や寝る前の時間にも、ぜひ気軽に見に来てください！",
+          "一緒にチャンネルを育ててもらえたら嬉しいです！",
+          "まずは1本だけでも見ていってくれると嬉しいです！",
+          "チャンネル登録して、次の配信や動画もチェックしてください！"
+        ],
+        "Twitch": [
+          "フォローしてもらえると次回の配信も見つけやすくなります！",
+          "ROM専さんも初見さんも歓迎なので、好きな距離感で楽しんでください！",
+          "コメントひとつで配信がもっと楽しくなるので、気軽に話しかけてください！",
+          "通知オンにして、次の配信にも遊びに来てもらえたら嬉しいです！",
+          "ふらっと見に来て、居心地がよければフォローしてくれると嬉しいです！",
+          "一緒に配信時間を楽しんでくれる人を待っています！"
+        ],
+        "X": [
+          "リプ・いいね・フォローで気軽に絡んでください！",
+          "配信者さん、リスナーさん、ゲーム好きさんと仲良くなりたいです！",
+          "気になったらフォローして、ぜひ一度配信にも遊びに来てください！",
+          "固定ポストやプロフィールから配信先もチェックしてもらえると嬉しいです！",
+          "いいねやリプからでも気軽に仲良くしてください！",
+          "ゲーム好きな方、配信好きな方とたくさん繋がりたいです！"
+        ],
+        "TikTok": [
+          "少しでも刺さったらフォローして、配信にも遊びに来てください！",
+          "コメントしてくれたら次の動画や配信の励みになります！",
+          "気軽に見られる動画を増やしていくので、フォローして待っててください！",
+          "動画で気になった方は、本編の配信にもぜひ来てください！",
+          "気になったらプロフィールから配信先も覗いてみてください！",
+          "フォローして次のクリップも見てもらえると嬉しいです！"
+        ]
+      };
+
+      const platformHashtags = {
+        "YouTube": ["#ゲーム実況 #配信者 #YouTube配信", "#ゲーム配信 #新人配信者 #チャンネル登録お願いします", "#実況プレイ #配信活動 #ゲーム好き", "#ゲーム実況者 #ライブ配信 #ゲーム好きと繋がりたい", "#YouTubeチャンネル #ゲーム動画 #初見歓迎"],
+        "Twitch": ["#Twitch配信 #配信者 #初見歓迎", "#TwitchStreamer #ゲーム配信 #参加型", "#配信中 #TwitchJP #ゲーム好き", "#Twitch初心者 #ライブ配信 #ゲーム実況", "#Twitch配信者 #雑談配信 #フォロー歓迎"],
+        "X": ["#配信者さんと繋がりたい #ゲーム好きと繋がりたい #初見歓迎", "#配信者プロフィール #ゲーム配信 #固定ポスト", "#新人配信者 #活動者さんと繋がりたい #ゲーム好き", "#配信告知 #ゲーム実況 #フォロー歓迎", "#配信者と繋がりたい #ゲーム垢 #初見さん歓迎"],
+        "TikTok": ["#ゲーム実況 #配信者 #TikTok配信", "#ゲーム配信 #切り抜き #配信クリップ", "#ゲーム好き #新人配信者 #おすすめにのりたい", "#ゲーム動画 #実況切り抜き #フォローお願いします", "#配信切り抜き #ゲーム好きと繋がりたい #初見歓迎"]
+      };
+
+      const genreParts = {
+        "面白い系": {
+          intro: [
+            name + "です！今日も勢いだけは一人前でやってます！",
+            name + "のチャンネルへようこそ！笑える配信を目指して活動中です！",
+            "どうも、" + name + "です！気づいたらだいたい何か起きてます！",
+            "見つけてくれてありがとうございます！今日もゆるく楽しく活動中です！",
+            name + "です！うまさよりも楽しさ重視で配信しています！",
+            "今日も何かしら事件が起きそうな" + name + "です！",
+            name + "です！笑って見られる配信を目指してます！",
+            "ようこそ！ツッコミどころ多めの" + name + "です！",
+            name + "です！気軽に見られる楽しい時間を作りたいです！",
+            "今日も配信でひと笑い届けたい" + name + "です！"
+          ],
+          extra: [
+            "神回になる日もあれば、なぜそうなったのか分からない日もあります。",
+            "コメントが来るとテンションが分かりやすく上がります。",
+            "真面目に遊んでいるはずなのに、なぜかネタが生まれがちです。",
+            "疲れた日でも少し笑える場所になれたら嬉しいです。",
+            "ツッコミ役も見守り役も大歓迎です。",
+            "上手くいかない場面も含めて楽しんでいます。",
+            "配信中はだいたい何かに驚いています。",
+            "笑ってもらえたらそれだけでかなり嬉しいです。",
+            "コメント欄と一緒に盛り上がる時間が好きです。",
+            "気づいたら謎テンションになっていることがあります。"
+          ],
+          call: [
+            "初見さんも常連さんも、一緒に楽しい時間を作りましょう！",
+            "気軽にコメントしてくれるとめちゃくちゃ喜びます！",
+            "笑いたい時、暇な時、なんとなく見たい時に来てください！",
+            "あなたの一言で配信がもっと面白くなります！",
+            "コメント欄で一緒にツッコんでくれる人募集中です！",
+            "見守りでもコメントでも大歓迎です！",
+            "一緒に笑える配信にしていきましょう！",
+            "初見コメントも遠慮なくどうぞ！"
+          ]
+        },
+        "清楚系": {
+          intro: [
+            name + "と申します。ゆったりとした時間をお届けしています。",
+            name + "です。落ち着いた雰囲気で活動しています。",
+            "はじめまして、" + name + "です。やさしい空気感を大切にしています。",
+            name + "です。穏やかに過ごせる配信を目指しています。",
+            "見つけてくださってありがとうございます、" + name + "です。",
+            name + "です。のんびりした時間を一緒に過ごせたら嬉しいです。",
+            "日々の合間に少し休める場所を作りたい" + name + "です。",
+            name + "です。落ち着いた声と空気感で配信しています。"
+          ],
+          extra: [
+            "作業のお供や寝る前の時間にも合うような配信にしたいです。",
+            "コメントもROMも歓迎ですので、ご自身のペースで過ごしてください。",
+            "日常から少し離れて、ほっとできる場所になれたら嬉しいです。",
+            "静かに見たい方も、お話ししたい方も歓迎しています。",
+            "無理に盛り上げすぎず、心地よい時間を大切にしています。",
+            "穏やかな空気の中で、楽しい時間を共有したいです。",
+            "初めての方にも安心してもらえる場所を目指しています。",
+            "落ち着いた時間が好きな方に届いたら嬉しいです。"
+          ],
+          call: [
+            "よろしければ、ぜひ一度覗いてみてください。",
+            "初見さんもお気軽に遊びに来てください。",
+            "あなたのペースで、ゆっくり過ごしていってください。",
+            "穏やかな時間を一緒に過ごしましょう。",
+            "作業中や寝る前にも、そっと覗きに来てください。",
+            "静かに見守ってくれる方も大歓迎です。",
+            "気が向いた時にふらっと来てもらえたら嬉しいです。",
+            "無理なく、心地よい距離感で楽しんでください。"
+          ]
+        },
+        "かわいい系": {
+          intro: [
+            name + "だよっ！楽しいことが大好きな配信者です！",
+            name + "です！かわいく楽しく活動しています！",
+            "やっほー、" + name + "です！今日も元気に配信中です！",
+            name + "だよ！見つけてくれてありがとう！",
+            name + "です！みんなと仲良くなりたいです！",
+            "こんにちは、" + name + "です！楽しい時間を一緒に作りたいです！",
+            name + "だよ〜！コメントしてくれたらすぐ喜びます！",
+            "今日もにこにこ活動中の" + name + "です！"
+          ],
+          extra: [
+            "コメントしてくれるとすぐ嬉しくなります。",
+            "ゲームが上手い日もポンコツな日も、全力で楽しみます。",
+            "かわいいだけじゃなく、たまに面白いことも起きます。",
+            "見守ってくれる人も、一緒に話してくれる人も大歓迎です。",
+            "初見さんにもやさしい場所にしたいです。",
+            "ちょっとしたコメントでもかなり元気をもらえます。",
+            "ゆるく楽しく、でも全力で配信しています。",
+            "みんなと過ごす時間が活動の元気になっています。"
+          ],
+          call: [
+            "ぜひ仲良くしてください！",
+            "一緒に楽しい時間を過ごそ！",
+            "コメントしてくれたらとっても喜びます！",
+            "今日からお友だちになってくれたら嬉しいです！",
+            "少しでも気になったら遊びに来てね！",
+            "見守りだけでも大歓迎です！",
+            "たくさんお話しできたら嬉しいです！",
+            "気軽に声をかけてください！"
+          ]
+        },
+        "FPS系": {
+          intro: [
+            name + "です。撃ち合いと成長を楽しむ配信者です。",
+            name + "へようこそ。今日も戦場で修行中です。",
+            name + "です！勝ちたい気持ちはいつでも本気です。",
+            name + "です。エイムとメンタルを鍛えながら配信しています。",
+            "どうも、" + name + "です。今日も一戦一戦しっかり楽しみます。",
+            name + "です！勝っても負けても全力で楽しみます。",
+            "撃ち合い好きの" + name + "です。今日も戦場に向かいます。",
+            name + "です。熱い試合と楽しい雑談を届けたいです。"
+          ],
+          extra: [
+            "たまに神プレイ、たまに戦犯、それも含めて配信です。",
+            "勝った時は全力で喜び、負けた時は次に活かします。",
+            "コメントで応援してくれると集中力が上がります。",
+            "初心者さんも経験者さんも、FPS好きなら大歓迎です。",
+            "撃ち合い中は真剣ですが、普段はかなり話しやすいです。",
+            "ランクもカジュアルも、その時の空気で楽しんでいます。",
+            "成長していく過程も一緒に見てもらえたら嬉しいです。",
+            "勝負の熱さとコメント欄の楽しさ、どちらも大切にしています。"
+          ],
+          call: [
+            "一緒に熱い試合を楽しみましょう！",
+            "FPS好きな方はぜひ仲良くしてください！",
+            "応援・アドバイス・雑談コメント大歓迎です！",
+            "参加型の日は気軽に声をかけてください！",
+            "戦場で会いましょう！",
+            "ナイスプレイも珍プレイも一緒に楽しんでください！",
+            "撃ち合い好きな人、ぜひ遊びに来てください！",
+            "コメントで一緒に盛り上げてくれると嬉しいです！"
+          ]
+        },
+        "厨二系": {
+          intro: [
+            name + "、ここに降臨。",
+            name + "だ。選ばれし者よ、よく来た。",
+            name + "へようこそ。今宵も物語が始まる。",
+            name + "、配信界の深淵より起動。",
+            "この配信に辿り着いた者よ、" + name + "だ。",
+            name + "だ。運命に導かれし者よ、歓迎する。",
+            "今宵も闇を纏う" + name + "が目覚める。",
+            name + "、封印されし配信を解き放つ。"
+          ],
+          extra: [
+            "勝利も敗北も、すべては物語の一部。",
+            "コメントひとつが、新たな章を呼び覚ます。",
+            "静寂を破る者よ、その一言で世界は動き出す。",
+            "初見も常連も、ここではすべて物語の登場人物。",
+            "通常配信に見えて、これは選ばれし者たちの集会。",
+            "光と闇が交差する瞬間を楽しんでいます。",
+            "この場所では、コメントもまた力となる。",
+            "画面の向こうの君も、すでに物語の一部だ。"
+          ],
+          call: [
+            "覚悟のある者だけ、この配信を視聴せよ。",
+            "さあ、禁断の扉を開こう。",
+            "その瞬間を、共に目撃せよ。",
+            "今宵、配信という名の儀式を始めよう。",
+            "運命を共にする者を待っている。",
+            "闇の契約者たちよ、集え。",
+            "コメントにより、新たな章が開かれる。",
+            "この物語の続きを、一緒に見届けよう。"
+          ]
+        },
+        "低スペPC系": {
+          intro: [
+            name + "です！低スペPCと気合いで配信しています！",
+            name + "へようこそ！PCは限界、本人は元気です！",
+            name + "です。処理落ちと共存しながら活動しています。",
+            name + "です！今日もPCに祈りながら配信中です！",
+            name + "です。スペック不足を根性で補っています。",
+            "低スペ環境でも楽しむ心は忘れない" + name + "です！",
+            name + "です！配信環境はギリギリでも気持ちは前向きです！",
+            "PCと二人三脚で活動中の" + name + "です！"
+          ],
+          extra: [
+            "たまに画面が止まりますが、心だけは高FPSです。",
+            "PCは悲鳴を上げていますが、本人はかなり楽しんでいます。",
+            "カクつきも含めて味だと思って見てください。",
+            "止まっても落ちても、また戻ってくるタイプです。",
+            "配信環境はギリギリ、テンションは常にフル稼働です。",
+            "スペックではなく気合いで配信しています。",
+            "たまにPCの機嫌を取りながら進めています。",
+            "環境ごと成長していく配信を目指しています。"
+          ],
+          call: [
+            "応援コメントでフレームレートが上がる気がします！",
+            "カクついても笑って許してくれる優しい人募集中です！",
+            "PCと一緒に成長していく物語を見守ってください！",
+            "初見さんも気軽に応援してくれると嬉しいです！",
+            "今日も無事に配信が続くよう祈ってください！",
+            "ラグも含めて楽しんでくれる人、大歓迎です！",
+            "配信が止まらないように一緒に祈ってください！",
+            "低スペでも楽しむ気持ちは高スペックです！"
+          ]
+        },
+        "VTuber系": {
+          intro: [
+            name + "です！見つけてくれてありがとうございます！",
+            name + "へようこそ！楽しい時間を一緒に作りたいです！",
+            name + "です。みんなに会える時間を大切にしています。",
+            name + "だよ！今日も元気に活動中です！",
+            name + "です！あなたに会えて嬉しいです！",
+            "見つけてくれてありがとう、" + name + "です！",
+            name + "です！みんなと一緒に思い出を増やしたいです！",
+            "今日も楽しく活動中の" + name + "です！"
+          ],
+          extra: [
+            "コメント、応援、見守り、全部とても励みになります。",
+            "リスナーさんと一緒に作る空気感を大切にしています。",
+            "今日からあなたも大切な仲間です。",
+            "初見さんも緊張せずに遊びに来てください。",
+            "みんなと過ごす時間が活動の力になっています。",
+            "配信を通して楽しい思い出を増やしていきたいです。",
+            "あたたかい空間を一緒に作れたら嬉しいです。",
+            "あなたのコメントが活動の元気になります。"
+          ],
+          call: [
+            "一緒に楽しい思い出を増やしましょう！",
+            "あなたに会えるのを楽しみにしています！",
+            "気軽にコメントしてくれたら嬉しいです！",
+            "少しでも気になったら、ぜひ遊びに来てください！",
+            "これから仲良くしてくれると嬉しいです！",
+            "今日から一緒に楽しい時間を作りましょう！",
+            "初見さんも遠慮なく声をかけてください！",
+            "応援してくれると、とても励みになります！"
+          ]
+        },
+        "サイバー系": {
+          intro: [
+            name + "、オンライン。",
+            name + "です。システム起動しました。",
+            name + "へようこそ。アクセスを確認しました。",
+            name + "、配信モードに移行。",
+            name + "です。ネオンの向こう側から接続中です。",
+            "シグナル確認、" + name + "が起動しました。",
+            name + "です。デジタル空間から配信中です。",
+            "接続完了、" + name + "の配信へようこそ。"
+          ],
+          extra: [
+            "コメント入力で接続完了です。",
+            "ゲーム、雑談、ちょっと不思議な空気感を混ぜています。",
+            "コメントしてくれるとシステムが喜びます。",
+            "初見さんも気軽にログインしてください。",
+            "近未来っぽい雰囲気と、ゆるい会話を楽しめます。",
+            "ネオン感のある配信空間を目指しています。",
+            "コメント欄との同期を楽しみにしています。",
+            "あなたのアクセスで配信がさらに起動します。"
+          ],
+          call: [
+            "あなたのアクセスを待っています。",
+            "一緒にこの空間を楽しみましょう。",
+            "次のログインをお待ちしています。",
+            "接続者募集中です。",
+            "気軽にコメントして、システムを起動してください。",
+            "通信がつながったら、ぜひ一言残してください。",
+            "この空間で一緒に遊びましょう。",
+            "次回の接続もお待ちしています。"
+          ]
+        }
+      };
+
+      const parts = genreParts[selectedGenre];
+      const emoji = pickRandom(emojiSets[selectedGenre]);
+      const kaomoji = pickRandom(kaomojiSets[selectedGenre]);
+      const opener = pickRandom(platformOpeners[selectedPlatform]);
+      const ending = pickRandom(platformEndings[selectedPlatform]);
+      const hashtag = pickRandom(platformHashtags[selectedPlatform]);
+
+      const finalText =
+`${platformLabels[selectedPlatform]}
+${emoji} ${pickRandom(parts.intro)}
+🎮 ${gameText}
+💬 ${featureText}
+${opener}
+${pickRandom(parts.extra)}
+${pickRandom(parts.call)}
+${ending}
+${kaomoji}
+${hashtag}`;
+
+      result.textContent = finalText;
+    }
+
+    function copyResult() {
+      const text = document.getElementById("result").textContent;
+
+      if (!text || text === "ここに自己紹介文が表示されます。") {
+        alert("先に自己紹介文を生成してください！");
+        return;
+      }
+
+      navigator.clipboard.writeText(text).then(() => {
+        alert("コピーしました！");
+      }).catch(() => {
+        alert("コピーに失敗しました。手動で選択してコピーしてください。");
+      });
+    }
+
+    function scrollToForm() {
+      document.getElementById("generatorForm").scrollIntoView({ behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
